@@ -5,6 +5,291 @@ doc_type: conceptual
 
 # OpCon Release Notes
 
+This page lists changes for each OpCon release, organized by release version. Each entry is prefixed with one of the following indicators:
+
+- :eight_spoked_asterisk: - New feature or enhancement
+- :white_check_mark: - Bug fix
+
+Compatibility notes at the start of each version identify companion components that require updating before or alongside that OpCon release.
+
+### OpCon 26.0.6
+
+**NOTE:** Verify/Upgrade these components if applicable:
+
+* **Enterprise Manager** - 26.0
+* **ServiceNow Connector** - 21.4 or higher
+* **WebServices Connector** - 21.2 or higher
+* **Deploy** - 26.0.0 or higher
+* **Relay** - 25.1.1 or higher
+
+**2026 December**
+
+---
+
+## INSTALLATION
+
+### WHAT'S NEW
+
+:white_check_mark: **OC-8623: Minor upgrades update all OpCon components** Fixed an issue where a minor upgrade left the SAM, ENS, DoBatch and utility programs at their previous version because the installer dropped those components during the upgrade.
+
+:white_check_mark: **OC-8505: Installer connectivity check works with ODBC Driver 18** Fixed an issue where the OpCon installer failed its SQL Server connectivity check when ODBC Driver 18 was installed.
+
+:white_check_mark: **OC-7650: INI file settings are preserved during upgrades** Fixed an issue where an OpCon upgrade or repair overwrote existing ini files and cleared the database credentials in SMAODBCConfiguration.dat.
+
+:white_check_mark: **OC-7607: Install OpCon with ODBC Driver 18** Fixed an issue where the OpCon installer failed SQL Server SSL validation when ODBC Driver 18 was installed.
+
+### WHY THIS MATTERS
+
+These fixes make OpCon installations and upgrades more reliable, including environments that use ODBC Driver 18, and keep your customized INI settings and installed components intact.
+
+---
+
+## CORE ENGINE & INFRASTRUCTURE
+
+### WHAT'S NEW
+
+:eight_spoked_asterisk: **OC-8778: Requests can no longer overload the API or SAM** Improved protection against denial of service by adding time and size limits to regular expression checks, date ranges and expression evaluation.
+
+:eight_spoked_asterisk: **OC-7875: API requests are rate limited** Implemented API rate limiting.
+
+:white_check_mark: **OC-9147: Expr() keeps trailing backslashes in property values** Fixed an issue where the Expr() function dropped the trailing backslash from the evaluated result of a property expression, causing File Transfer jobs whose destination was built with Expr() to fail.
+
+:white_check_mark: **OC-9141: Jobs waiting on a deleted job are released** Fixed an issue where the $JOB:DEL event did not release the jobs that were waiting on the deleted job.
+
+:white_check_mark: **OC-9019: Save Daily to Master no longer copies the MFT run ID** Fixed an issue where saving a daily job to master, copying a job or schedule, or copying a master job copied the OpCon MFT run ID, causing later MFT jobs to restart a previous transfer run instead of starting a new one. The upgrade also removes any MFT run IDs already stored on MFT master jobs.
+
+:white_check_mark: **OC-9011: MFT jobs no longer restart stale runs after a schedule build** Fixed an issue where a schedule build copied the OpCon MFT run ID from the master job to the daily job, causing the MFT job to restart a previous transfer run and complete without transferring files.
+
+:white_check_mark: **OC-8995: CloudEvents without a time attribute trigger their actions** Fixed an issue where CloudEvents without a time attribute were archived but not triggered.
+
+:white_check_mark: **OC-8992: Expired schedule build requests are discarded after a server reboot** Fixed an issue where SAM schedule build requests, both automatic builds and builds queued by schedule build events, that expired during a server reboot or outage were still processed when SMARequestRouter restarted, building schedules for past dates or for days that were already built. SMARequestRouter now removes these expired requests at startup, including Overwrite existing requests for a day that already exists, and SAM logs a lost action alert for each removed request. The day check uses the schedule name, so an expired build for a named instance is also removed when that schedule is already built for that day.
+
+:white_check_mark: **OC-8945: SAP jobs connect with passwords longer than 15 characters** Fixed an issue where SAP job definitions could not connect when the SAP login password was longer than 15 characters. SAPQueryProcessor now uses AES encryption for the SAP user and password.
+
+:white_check_mark: **OC-8915: Archive and purge job history with HISTORY requests** Fixed SMAProcessor HISTORY requests (archive and purge of job history), which always failed with "ExecuteReader requires an open and available Connection". Note: HISTORY jobs that were failing will now run and archive or purge history; review them before upgrading.
+
+:white_check_mark: **OC-8817: OpCon containers shut down gracefully** Stopping an OpCon container (docker stop or Kubernetes pod termination) now shuts the OpCon services down gracefully within seconds instead of the container being force-killed. On 23.0.x, a normal stop is no longer logged as a crash. A new optional SHUTDOWN_TIMEOUT environment variable limits how long the stop waits.
+
+:white_check_mark: **OC-8802: LSAM connections are no longer dropped at SMANetCom startup** Fixed an issue where a logging error during SMANetCom startup could permanently stop communication with one or more agents until SMANetCom was restarted.
+
+:white_check_mark: **OC-8758: CPU usage stays steady during schedule builds** Fixed an issue where CPU usage spiked during schedule builds because a new SMASchedMan process was started for every build request. Build requests are now processed by a pool of reusable SMASchedMan workers.
+
+:white_check_mark: **OC-8749: LDAP synchronization handles unreadable Active Directory entries** Fixed an issue where a single unreadable directory entry stopped the entire SMALDAPMon synchronization without details. Unreadable entries are now logged and skipped.
+
+:white_check_mark: **OC-8718: BIRT and audit requests are not delayed by bulk builds** Fixed BIRT and AUDIT requests so that they dispatch ahead of bulk builds.
+
+:white_check_mark: **OC-8697: View every Self Service execution in the history** Fixed an issue in Solution Manager where the Executions history of a Self Service button displayed only the first 50 executions, the Date and Progress columns could not be sorted, and row text was colored by status. The history now lists every execution returned by the API in a scrollable grid, the Date and Progress columns sort ascending and descending, and status color is applied only to the status icon and the progress bar.
+
+:white_check_mark: **OC-8677: JORS list and file requests are dispatched promptly** SMARequestRouter now dispatches JORS LIST/FILE requests (EM and SM) ahead of the priority lane.
+
+:white_check_mark: **OC-8636: MFT jobs no longer restart stale transfer runs** Fixed an issue where an OpCon MFT job could restart a stale transfer run copied from its master job and complete successfully without transferring any files. The MFT run ID is no longer copied between master and daily jobs during schedule builds, Save Daily to Master, or job and schedule copies.
+
+:white_check_mark: **OC-8617: REST API is protected against SQL injection through job names** Fixed a security issue where the job name in a daily job id sent to the REST API (dailyGraphEdges jobIds, dailyJobs ids, and the threshold/resource dependency routes) was placed directly into SQL. Job ids are now bound as query parameters; a request whose job name contains an apostrophe returns an empty result or 404 instead of an error.
+
+:white_check_mark: **OC-8616: Sub-schedule builds are dispatched ahead of bulk builds** Fixed an issue where sub-schedule build requests (BUILDSUB) were dispatched in strict request order behind the daily auto-build backlog, delaying container jobs by up to an hour; SMARequestRouter now dispatches sub-schedule builds and user-initiated builds and deletes ahead of bulk schedule builds, as it did before 25.1.0.
+
+:white_check_mark: **OC-8610: Notifications keep processing when job names are long** Fixed an issue where SMANotifyHandler stopped processing all notifications when an internal schedule build, check or delete event produced a job name longer than 150 characters. Such names are now shortened to fit, and a notification that still cannot be written is set aside and logged instead of being retried on every poll.
+
+:white_check_mark: **OC-8427: Offset Interval jobs no longer fail schedule builds** Fixed an issue where Offset Interval jobs caused schedule builds to fail.
+
+:white_check_mark: **OC-8368: TX2 messages are no longer orphaned under the Default group** Fixed TX2 rows being orphaned under `<Default>` (SAM NetCom stamping).
+
+:white_check_mark: **OC-8361: SSO settings save is protected against SQL injection** Fixed a vulnerability by parameterizing the SSO settings save query (SsoDeleteAndInsertQuery).
+
+:white_check_mark: **OC-8349: Open schedules in Studio after upgrading** Fixed an issue where Studio returned an HTTP 500 error for all schedules after upgrading from an older version due to a database schema mismatch in workflow coordinates.
+
+:white_check_mark: **OC-8195: Log file requests no longer over-allocate memory** Fixed an issue where `GET /api/logs/{filePath}` allocated the whole requested range before rejecting a "to" value beyond the end of the file.
+
+:white_check_mark: **OC-8194: Vision statistics no longer block the scheduler** Fixed an issue with the Vision master-statistics query blocking the scheduler.
+
+:white_check_mark: **OC-8178: SAM no longer waits indefinitely on undispatched builds** Fixed an issue where SAM waited indefinitely on a schedule build request that SMARequestRouter never dispatched.
+
+:white_check_mark: **OC-8161: Schedule and job actions are no longer lost if SAM stops** Schedule actions (Hold, Release, Start, Close) and job Add/Delete requests from the REST API or Solution Manager could be silently lost if SAM stopped before applying them. SAM now keeps each request on record until the action is applied and recovers any request still in flight on restart.
+
+:white_check_mark: **OC-8154: REST API service restarts cleanly** Fixed an issue where restarting the SMAOpConRestApi service could hang during shutdown.
+
+:white_check_mark: **OC-8143: REST API memory usage stays stable** Fixed an issue where the REST API memory usage grew to several gigabytes when processing large request or response bodies.
+
+:white_check_mark: **OC-8130: Sub-schedule builds are no longer left undispatched** Fixed an issue where SMARequestRouter never dispatched some BUILDSUB requests issued by SAM, causing container jobs to wait indefinitely for their subschedules to build.
+
+:white_check_mark: **OC-8088: Renaming a batch user no longer clears file transfer jobs** Fixed an issue where renaming a batch user cleared the user on file transfer jobs of another platform.
+
+:white_check_mark: **OC-8073: See an accurate description for the SAPQueryProcessor log** Fixed an issue where the Log File Details page in Solution Manager showed the file name instead of a description for the SAPQueryProcessor log.
+
+:white_check_mark: **OC-8072: Add new machines to machine notification groups** Added a fix for unblocking notification group saves after a machine is deleted.
+
+:white_check_mark: **OC-8064: Report filters are protected against SQL injection** Fixed a SQL injection vulnerability where report filters on numeric columns embedded unvalidated filter values in the generated query. Numeric filter values are now validated and rejected with a validation error if they are not numeric.
+
+:white_check_mark: **OC-8053: Schedule builds recover from brief database interruptions** Fixed an issue where a database connection interruption at the end of a schedule build could make the build fail or block the schedule from being rebuilt for up to 10 minutes. SchedMan now retries releasing its build lock instead of failing on the first interruption.
+
+:white_check_mark: **OC-8028: View job output from Job History for multi-instance jobs** Fixed an issue where Job Output could not be opened from the Job History view for multi-instance jobs.
+
+:white_check_mark: **OC-8021: File Transfer jobs require source and destination details** Fixed an issue where the REST API accepted File Transfer master jobs without file transfer details. Such jobs are now rejected, and existing incomplete jobs no longer cause read requests to fail.
+
+:white_check_mark: **OC-8019: Job start messages resume after a SQL Server connection interruption** Fixed an issue where SMANetCom stopped sending job start messages to agents after a brief interruption of its SQL Server connection, leaving jobs in Start Attempted until the service was restarted. SMANetCom now detects the closed connection and reconnects automatically.
+
+:white_check_mark: **OC-8013: Report exports are better protected** Added validation to the reporting export path and guarded against unknown report types.
+
+:white_check_mark: **OC-7947: See all frequencies when editing Master Jobs** Fixed an issue where the job frequency list on the Master Job screens did not show all frequencies defined for the schedule.
+
+:white_check_mark: **OC-7918: Reporting filters are validated and use the SAM time zone** Added a fix for validating reporting filter comparers and resolving date filters in the SAM time zone.
+
+:white_check_mark: **OC-7895: Reuse report datetime values as filters** Fixed an issue where datetime filters on the Job Dependencies and Documentation report were read as UTC while the report returned server local times, so a value shown in the report could not be used as a filter value. Bare filter values are now read as server local time, and the greater than and less than comparers no longer return every row.
+
+:white_check_mark: **OC-7885: Non-admin roles can view scripts again** Fixed an issue where non-admin roles that inherit privileges for all scripts could no longer see or use scripts in Solution Manager.
+
+:white_check_mark: **OC-7677: Filter reports on column names that contain spaces** Fixed an issue where the REST API returned an error when filtering reports on columns whose names contain spaces.
+
+:white_check_mark: **OC-7617: Connect to a reporting database on a named SQL Server instance** Fixed an issue where the Reporting Database connection required a port number. The default port is no longer added for named SQL Server instances.
+
+:white_check_mark: **OC-7447: Schedule builds recover after a database connection loss** Fixed an issue where schedule builds failed after a transient loss of the database connection because SMARequestRouter stopped processing requests until it was restarted.
+
+:white_check_mark: **OC-7359: Notification Handler recovers from database lock contention** Improved Notification Handler resilience when the OpCon database experiences temporary lock contention. The Notification Handler now recovers automatically from short-lived database blocking instead of being terminated by Servman after extended waits. When a lock wait times out, the Notification Handler also logs the session that held the lock. This diagnostic requires the VIEW SERVER STATE permission, which the OpCon database logins receive from the installer; if it has been revoked, the diagnostic is skipped with a log message and notification processing is not affected.
+
+:white_check_mark: **OC-7321: TLS connections work when the client certificate serial number is empty** Fixed an issue where JORS requests and agent connections over TLS could fail with a "Client Certificate with Serial Number not found in repository" error when the TLS client certificate serial number was set to an empty value. An empty value is now treated the same as no client certificate.
+
+:white_check_mark: **OC-7245: See the correct description for the SMANetComTrace log** Fixed an issue where the Log File Details page in Solution Manager showed the SMANetCom log description for the SMANetComTrace log.
+
+:white_check_mark: **OC-6184: LSAM connections are no longer lost at SMANetCom startup** Fixed an issue where LSAM machine connections could be permanently lost at SMANetCom startup when multiple machines connected simultaneously, requiring a service restart to recover (Collection was modified; enumeration operation may not execute).
+
+:white_check_mark: **OC-5133: SAM pulse continues when daylight saving time ends** Fixed an issue where SAM stopped updating its pulse for about an hour when daylight saving time ended, which caused false OpCon down alerts in cloud monitoring. SAM interval timers, including the pulse and audit archival, now run on UTC so the clock change no longer stalls them.
+
+:white_check_mark: **OC-2704: Instance property values are trimmed of whitespace** Fixed an issue where instance property values entered on a master job were not trimmed of leading and trailing whitespace, causing property lookups on the daily job to fail.
+
+### WHY THIS MATTERS
+
+These updates harden the REST API and reporting against SQL injection and denial-of-service, and make schedule builds, job processing, notifications, MFT transfers and LSAM connectivity more resilient, so your automation keeps running through restarts, daylight saving changes and brief database interruptions.
+
+---
+
+## SOLUTION MANAGER
+
+### WHAT'S NEW
+
+:eight_spoked_asterisk: **OC-8367: Improved login failure message when an account is disabled** Solution Manager now shows a specific message when a login fails because the user's account is disabled. The user detail screen and user list now show an Enabled or Disabled status.
+
+:eight_spoked_asterisk: **OC-7909: Revoked or expired sessions end cleanly** Added automatic log out and redirection to the login page when the API rejects the session token.
+
+:eight_spoked_asterisk: **OC-7874: Solution Manager cookies include security flags** Improved security by adding HttpOnly and SameSite flags to the cookies set by Solution Manager.
+
+:eight_spoked_asterisk: **OC-7873: Disabled or deleted users can no longer use existing sessions** Improved security by invalidating a user's active session tokens when the user account is disabled or deleted, including Windows sign-in sessions.
+
+:eight_spoked_asterisk: **OC-7495: Choose an end step when restarting z/OS jobs** Added support for specifying an end step when restarting z/OS jobs in Solution Manager, matching the restart options available in Enterprise Manager.
+
+:white_check_mark: **OC-8991: Generated passwords are copied to the clipboard only on request** Generated passwords are now copied to the clipboard only when you choose Yes.
+
+:white_check_mark: **OC-8958: Filter the Agents list by Type across all pages** Fixed an issue where the Type filter on the Agents list in Solution Manager applied only to the current page instead of all agents.
+
+:white_check_mark: **OC-8930: Failed schedule deletes are reported correctly** Studio no longer reports a failed schedule delete as successful.
+
+:white_check_mark: **OC-8854: Studio keeps dependency lines after using the browser Back button** Fixed an issue where reopening a schedule in Studio with the browser Back button did not draw dependency lines and re-laid out the nodes.
+
+:white_check_mark: **OC-8827: SAM updates its UTC offset after daylight saving time changes** SAM now updates its stored UTC offset after daylight saving time changes.
+
+:white_check_mark: **OC-8725: Calendar dates display in order and Calendar Cleanup follows your choice** Fixed calendar dates so they display in chronological order, and Calendar Cleanup now acts on the chosen option.
+
+:white_check_mark: **OC-8602: MFT agent requests no longer time out** Fixed an issue where MFT agent requests, such as loading the endpoints list when editing an MFT job, could time out and return errors for agents with a large number of assigned jobs. Looking up the MFT agent no longer loads every daily and master job assigned to it. The PUT and POST api/machines responses no longer include the agent's assigned daily and master job lists. Use GET api/machines with includeAssignedDailyJobs or includeAssignedMasterJobs to retrieve them.
+
+:white_check_mark: **OC-8588: See which Daily Schedule dependencies are hidden** Fixed an issue where the Daily Schedule dependency diagram silently omitted dependencies on jobs the user does not have permission to view, such as predecessors in another schedule. These dependencies are now indicated on the job with a "Dependency(s) Not Shown" icon, and users with only the View Jobs in Daily Schedules privilege now see dependency links in the diagram.
+
+:white_check_mark: **OC-8405: Manage Groups Save stays disabled until you make a change** Fixed an issue in Solution Manager under Library > Notification Triggers > Manage Groups where the Save button was enabled as soon as you selected a notification group. It now stays disabled until you change something.
+
+:white_check_mark: **OC-8399: Job Executions History loads quickly for high-volume jobs** Fixed Job Executions History timing out or taking minutes to load for high-volume jobs over wide date ranges. The fix has two parts. The upgrade itself installs the new code and takes no longer than before; nothing is slower afterwards. The full speed-up requires a one-time reorganization of the job history tables (HISTORY and HISTORY_AUX), which the upgrade no longer performs automatically because it can take hours on a large database. Run it at a time of your choosing, with OpCon running, using the `HISTORY_KeyReorder_Online.sql` script installed with the database scripts (in the Database folder of the OpCon installation, or /app/Database in a container). It is resumable, can be stopped and restarted, and reports progress with `EXEC dbo.SMA_HISTORY_KEY_REORDER @Action = 'STATUS'`. Once it completes, the API switches to the faster queries by itself within five minutes; no restart is needed. Until it has run, Job Executions History keeps its previous performance. Sites that prefer to reorganize during the upgrade window can insert the row `('HISTKEYREORDER','UPGRADE')` into OPCON_INFO before upgrading. Also in this release: the total shown for very large result sets is an estimate and is labelled as such; sorting a single job's history by schedule or job name now orders by date; one click of Filter now sends one request.
+
+:white_check_mark: **OC-8380: View the Schedule and Job History report with the Maintain Job History privilege** Fixed an issue where users with the Maintain Job History privilege could not view the Schedule and Job History report.
+
+:white_check_mark: **OC-8369: Select a date or daily schedule in Operation View after upgrading** Fixed an issue where, after upgrading to OpCon 26.0.5, selecting a date or daily schedule in Operation View could show "Unable to retrieve the schedule verification result".
+
+:white_check_mark: **OC-8189: Save notification groups that contain deleted schedules or jobs** Fixed an issue where Schedule and Job notification groups containing a deleted schedule or job could not be saved.
+
+:white_check_mark: **OC-8184: Machine notification groups show and save their own settings** Switching between Machine notification groups in Solution Manager could show the previous group's selection, and saving would write it to the new group. Each group now shows and saves only its own settings, including the Included/Excluded option.
+
+:white_check_mark: **OC-8136: Reopen the Columns panel right after hiding a column** Fixed an issue on the Operations → Processes Schedule and Job grids where, after you hid a column, the Columns button could stop responding for up to about 30 seconds.
+
+:white_check_mark: **OC-8123: View execution history for multi-instance jobs** Fixed an error that would occur when viewing a multi-instance job's execution history.
+
+:white_check_mark: **OC-8102: Schedule builds process without an instance restart** Fixed an issue with SKDBLD requests handled by SMARequestRouter.
+
+:white_check_mark: **OC-8070: Solution Manager no longer sends user data to Gainsight** Removed Gainsight tracking from Solution Manager so that no user activity data is sent to the third-party analytics service.
+
+:white_check_mark: **OC-8020: Update Embedded Script job definitions in Solution Manager** Fixed an issue where a master job's action could not be changed to or from Embedded Script, and updating a master job deleted job properties that had not changed.
+
+:white_check_mark: **OC-8008: Filter the Job Executions History page reliably** Fixed a filtering issue and other minor defects on the Job Executions History page.
+
+:white_check_mark: **OC-8002: New Vision cards no longer default to every role** Fixed an error where a new Vision card defaulted to every role.
+
+:white_check_mark: **OC-7978: Filter and sort the Processes and Agents grids accurately** Fixed case-sensitive filters and non-deterministic sorting.
+
+:white_check_mark: **OC-7908: Job Execution History loads without timing out** Fixed an issue with the Job Execution History page timing out from unbounded requests.
+
+:white_check_mark: **OC-7903: Change the User Input Type on self-service buttons** Fixed an issue with the UI crashing to a white screen when changing the "User Input Type" on a self-service button.
+
+:white_check_mark: **OC-7884: Toggle the Schedule view without locking the UI** Fixed an issue with the schedule toggle locking the UI.
+
+:white_check_mark: **OC-7883: Save Master Jobs after turning off Finish OK frequency settings** Fixed an issue where turning off the Latest Run Time or Number of Runs options under Finish OK Restart on a frequency caused a null error and prevented the master job from being saved.
+
+:white_check_mark: **OC-7877: Select roles in Self Service button settings** Fixed an issue with roles not appearing in Self Service button settings.
+
+:white_check_mark: **OC-7765: Copy script versions without a false unsaved-changes prompt** Fixed a false unsaved-changes prompt on Copy Version for scripts with CRLF line endings.
+
+:white_check_mark: **OC-7746: Select notification triggers after a user is renamed** Fixed an issue by resetting notification trigger event credentials when a user is renamed.
+
+:white_check_mark: **OC-7661: Delete invalid tags without closing the Master Job Definition page** Fixed an issue where deleting an invalid tag would close the Master Job Definition page.
+
+:white_check_mark: **OC-7655: Schedules no longer start before their build is complete** Fixed an issue where a schedule could start before its build was complete, causing jobs to run before their dependencies were created.
+
+:white_check_mark: **OC-7594: Receive an error when tag fields contain special characters** Fixed an issue with tag fields containing special characters showing as saved without an error.
+
+:white_check_mark: **OC-7561: Set multi-instance schedule properties in French** Fixed the "Add Property Set" button disappearing in the French locale.
+
+:white_check_mark: **OC-7560: Use semicolons in Reporting Database passwords** Fixed an issue with the Reporting Database erroring on passwords containing semicolons.
+
+:white_check_mark: **OC-7552: Select rows naturally in daily grids** Fixed clicking behavior on a row in the daily jobs, daily schedules, or date operations grids.
+
+:white_check_mark: **OC-7261: Master Job report is populated after a reporting sync** Fixed a data conversion error in the Reporting Service master job extract that left the Master Job report empty after a reporting sync. This fix was included in 26.0.5 but omitted from its release notes.
+
+:white_check_mark: **OC-7140: See all frequencies in master schedules** Fixed an issue with being unable to see all frequencies on the master schedules page.
+
+:white_check_mark: **OC-7085: Cross-schedule dependencies resolve for every instance** Fixed an issue where, when a multi-instance schedule ran a sub-schedule through a container job, a job's dependency on a sub-schedule job pointed every instance at the first instance's sub-schedule. Each instance's dependencies now resolve to its own sub-schedule occurrence.
+
+:white_check_mark: **OC-4866: Filter and arrange report columns reliably** Fixed several report issues in Solution Manager, including filters returning incorrect results and column order being reset after sorting or filtering.
+
+:white_check_mark: **OC-2839: Advanced frequency dates apply at build time** Fixed an issue with applying advanced frequency include/exclude dates at build time.
+
+:white_check_mark: **OC-160: Only one index defragmentation job runs** Fixed an issue where the SMAUtility install script created a duplicate index defragmentation job. The legacy SMA DBCC Index Defrag job is now disabled.
+
+:white_check_mark: **OC-55: ACS job definitions handle uninstalled integrations** Fixed ACS job definition page handling when an integration is uninstalled.
+
+### WHY THIS MATTERS
+
+These changes make day-to-day work in Solution Manager smoother and more reliable, with sessions that end cleanly, stronger security for sessions and cookies, more accurate grids, filters, reports and notification groups, and faster, clearer job history and dependency views.
+
+---
+
+## IMPEX2 WEB SERVICE
+
+### WHAT'S NEW
+
+:white_check_mark: **OC-8713: Unauthenticated requests return 401** Fixed an issue where an unauthenticated request to a connected ImpEx2 REST API resource returned HTTP 500 instead of 401.
+
+### WHY THIS MATTERS
+
+This fix gives ImpEx2 REST API clients the correct 401 response when a request is not authenticated, making authentication problems easier to identify.
+
+---
+
+## UTILITIES
+
+### WHAT'S NEW
+
+:white_check_mark: **OC-8705: Database maintenance jobs run with ODBC Driver 18** Fixed an issue where SMAUtility database jobs failed when ODBC Driver 18 and the latest version of SQLCMD were installed.
+
+### WHY THIS MATTERS
+
+This fix keeps the SMAUtility database maintenance jobs running on systems that use ODBC Driver 18.
+
+---
+
 ## OpCon 26.0.5
 
 **NOTE**: Verify/Upgrade these components if applicable:
