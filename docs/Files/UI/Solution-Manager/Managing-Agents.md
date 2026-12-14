@@ -95,4 +95,6 @@ The Agents page toolbar contains the following controls:
 
 - [Adding Agents](Adding-Agents.md)
 - [Performing Agent Status Updates](Performing-Agent-Status-Updates.md)
+- [Remote Agent Upgrades](Remote-Agent-Upgrades.md)
+- [Automatic Certificate Management for Agents](Automatic-Certificate-Management.md)
 - [Agents Admin Overview](Agents-Admin-Overview.md)
