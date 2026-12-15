@@ -51,5 +51,5 @@ Use the shared **Agent Configuration view** and **troubleshooting steps** in the
 
 ## Related topics
 
-- **Automatic Certificate Management for Agents** *(publishing alongside this page — not yet linkable)*
-- **Automatic Certificate Management: SAP BW Agent** *(publishing alongside this page — not yet linkable)*
+- [Automatic Certificate Management for Agents](Automatic-Certificate-Management.md)
+- [Automatic Certificate Management: SAP BW Agent](Automatic-Certificate-Management-SAPBW.md)

@@ -34,6 +34,6 @@ Existing ini settings and job behavior are unaffected by this update. You don't 
 
 ## Related topics
 
-- **SAP Agent .NET update** *(publishing alongside this page — not yet linkable)*
-- **SAP BW Agent .NET update** *(publishing alongside this page — not yet linkable)*
-- **SQL Agent .NET update** *(publishing alongside this page — not yet linkable)*
+- [SAP Agent .NET Update](sap-agent-dotnet-update.md)
+- [SAP BW Agent .NET Update](sapbw-agent-dotnet-update.md)
+- [SQL Agent .NET Update](sql-agent-dotnet-update.md)
