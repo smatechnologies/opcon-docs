@@ -84,8 +84,6 @@ These updates make OpCon easier to deploy and maintain, with the Relay now avail
 
 :white_check_mark: **OC-8639: Jobs complete after a brief Relay connection drop** Fixed an issue where an OpCon Cloud instance stopped receiving job completions after a brief connection drop between the Relay and the cloud instance, leaving jobs in Running and dependent jobs Blocked until the instance was restarted.
 
-:white_check_mark: **OC-8617: Job IDs in REST API requests are protected against SQL injection** Fixed a security issue where the job name in a daily job id sent to the REST API (dailyGraphEdges jobIds, dailyJobs ids, and the threshold/resource dependency routes) was placed directly into SQL. Job ids are now bound as query parameters; a request whose job name contains an apostrophe returns an empty result or 404 instead of an error.
-
 :white_check_mark: **OC-8616: Sub-schedule builds are no longer delayed behind daily builds** Fixed an issue where sub-schedule build requests (BUILDSUB) were dispatched in strict request order behind the daily auto-build backlog, delaying container jobs by up to an hour; SMARequestRouter now dispatches sub-schedule builds and user-initiated builds and deletes ahead of bulk schedule builds, as it did before 25.1.0.
 
 :white_check_mark: **OC-8610: Notifications keep processing when job names are long** Fixed an issue where SMANotifyHandler stopped processing all notifications when an internal schedule build, check or delete event produced a job name longer than 150 characters. Such names are now shortened to fit, and a notification that still cannot be written is set aside and logged instead of being retried on every poll.
@@ -103,10 +101,6 @@ These updates make OpCon easier to deploy and maintain, with the Relay now avail
 :white_check_mark: **OC-8195: Out-of-range log file requests are rejected efficiently** Fixed an issue where GET /api/logs/{filePath} allocated the whole requested range before rejecting a 'to' value beyond the end of the file.
 
 :white_check_mark: **OC-8194: Vision statistics no longer block the scheduler** Fixed an issue with the Vision master-statistics query blocking the scheduler.
-
-:white_check_mark: **OC-8178: SAM no longer waits indefinitely on undispatched schedule builds** Fixed an issue where SAM waited indefinitely on a schedule build request that SMARequestRouter never dispatched.
-
-:white_check_mark: **OC-8161: Schedule and job actions are no longer lost when SAM stops** Schedule actions (Hold, Release, Start, Close) and job Add/Delete requests from the REST API or Solution Manager could be silently lost if SAM stopped before applying them. SAM now keeps each request on record until the action is applied and recovers any request still in flight on restart.
 
 :white_check_mark: **OC-8160: Job scheduling recovers after a brief network interruption** Fixed an issue where, after a brief network interruption, the OpCon Cloud instance repeatedly closed the Relay's reconnection attempts, halting job scheduling until the cloud instance was restarted. Stale connections are now cleared within 15 seconds so the Relay can reconnect.
 
@@ -260,18 +254,6 @@ These fixes harden the REST API and reporting against SQL injection and make sch
 ### WHY THIS MATTERS
 
 This release adds Google Workspace SSO, a Notification History page, and centralized Agent, Relay, and Integration upgrades, while fixing a wide range of issues in notification groups, Self Service, job history, reports, and frequencies so day-to-day work in Solution Manager is smoother and more reliable, including working Status filters on the Processes grid and the ability to restart jobs without their prerun.
-
----
-
-## IMPEX2 WEB SERVICE
-
-### WHAT'S NEW
-
-:white_check_mark: **OC-8713: Unauthenticated ImpEx2 requests return 401** Fixed an issue in the ImpEx2 REST API where an unauthenticated request to a connected resource returned HTTP 500 instead of 401.
-
-### WHY THIS MATTERS
-
-This fix gives ImpEx2 REST API clients the correct 401 response when a request is not authenticated, making authentication problems easier to identify.
 
 ## Summer 26
 
