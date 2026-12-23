@@ -17,6 +17,31 @@ Compatibility notes at the start of each version identify companion components t
 
 ## Fall 26
 
+### Relay 26.3.2
+
+This is a Relay-only release. No other OpCon components change. It is available for Windows, Linux, and Docker, and includes all of the fixes in Relay 26.3.1.
+
+**NOTE:** Verify/Upgrade these components if applicable:
+* **OpCon** - 26.3.0 or higher
+
+*2026 December*
+
+---
+
+#### Relay
+
+:white_check_mark: **OC-9213: External events sent through the Relay reach OpCon** Fixed an issue in Relay 26.3.0 and 26.3.1 where external events, such as `$JOB` and `$PROPERTY` events, sent through the Relay were rejected by OpCon and not processed. While each rejected event was being retried, messages from other agents on the same Relay were also delayed.
+
+:white_check_mark: **OC-9289: Agents reconnect after many disconnect at once** Fixed an issue where, after many agents disconnected from the Relay at the same time (for example, when NetCom was switched), the agents could not reconnect until the Relay service was restarted.
+
+:white_check_mark: **OC-9289: Repeated job status requests no longer build up** Fixed an issue where the Relay queued a new job status request each time OpCon checked on a job running on an agent that could not be reached. The queue and the Relay log kept growing until the agent reconnected. The Relay now keeps one request per job.
+
+#### WHY THIS MATTERS
+
+These fixes keep external events flowing through the Relay, let agents reconnect on their own after a mass disconnect, and stop the Relay's message queue and log from growing while an agent is unreachable.
+
+---
+
 ### Relay 26.3.1
 
 This is a Relay-only release. No other OpCon components change. It is available for Windows, Linux, and Docker.
