@@ -302,6 +302,10 @@ Grants access to all functions related to the Schedule Master including:
 When a schedule is added, only the creator is automatically granted privileges to the new schedule; otherwise, the user must have Schedule Privileges to perform the Delete and Modify functions.
 :::
 
+### Manage System Health
+
+Grants access to everything that [View System Health](#view-system-health) grants. Users can also run a Recheck, accept and revoke settings, read the release feed, upload a release list, and upload `TaskCount.json`. Applying a fix also needs [Maintain Server Options](#maintain-server-options). For more information, see [System Health](./system-health.md).
+
 ### Maintain Server Options
 
 Grants access to the Server Options page in Library > Server Options to view and modify server configuration settings.
@@ -366,6 +370,10 @@ Grants access to functions related to maintaining Vision cards.
 
 Grants users, who are not already members of a role with Maintain Embedded Scripts or All Administrative Functions or All Function Privileges, the permissions to view list of embedded scripts, script types, script runners, and the contents of the embedded scripts.
 
+### View Automation Adoption
+
+Grants access to the [Automation Adoption](./automation-adoption.md) page.
+
 ### View License Information
 
 Grants access to the **License Information** tab in the **About OpCon Enterprise Manager** window accessible from the **Help** menu in Enterprise Manager.
@@ -373,6 +381,10 @@ Grants access to the **License Information** tab in the **About OpCon Enterprise
 ### View Service Requests
 
 Grants users, who are not already members of a role with Maintain Service Request or All Administrative Functions or All Function Privileges, the permissions to use the Self Service solution and view and trigger Service Requests.
+
+### View System Health
+
+Grants access to the [System Health](./system-health.md) page. Users can dismiss announcements for themselves.
 
 ### View Vision Workspaces
 
