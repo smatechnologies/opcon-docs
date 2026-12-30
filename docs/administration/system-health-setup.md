@@ -82,7 +82,7 @@ A folder address over `https://` needs a share that lists its files in the same 
 
 ### Publish the Feed to a Local Folder
 
-A server with no internet access can read the feed from a folder. Get the complete feed folder on a computer that has internet access, or ask Continuous Support for a copy. Then complete the following steps:
+A server with no internet access can read the feed from a folder. Get the complete feed folder on a computer that has internet access. Then complete the following steps:
 
 1. Copy the folder to the OpCon API server, or to a share that the server can read. Keep the file names and the folder layout.
 2. Make sure that the service account of the OpCon API server can read the folder.
