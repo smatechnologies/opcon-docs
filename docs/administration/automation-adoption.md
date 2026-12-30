@@ -31,7 +31,7 @@ To open the page, go to **Library** > **Automation Adoption**. You need the **Vi
 - Choose **Daily**, **Weekly**, **Monthly**, or **Quarterly**. For all but daily, each point is the average per counted day
 - **Total** shows all tasks. **Excluding all tagged executables** leaves out the tasks of tagged executables
 - The line ends on the last fully counted day. The latest TaskCount run day is hidden because it may be counted only in part
-- Days with no data are left out of the averages
+- Days with no data are left out of the averages. A period with no data shows as a gap in the line
 
 ## Where the Data Comes From
 
@@ -53,14 +53,12 @@ To set the folder, go to **Library** > **Server Options** > **System Health**. F
 
 ### Containers
 
-In a container deployment, the OpCon API container must be able to read the file.
+In a container deployment, TaskCount writes `TaskCount.json` to `/app/config`. OpCon does not look there by default.
 
-- Keep the folder that holds `TaskCount.json` on a volume. Files that are only inside a container are lost when the container is replaced
-- Mount that volume in the API container. Read access is enough
-- Set **Folder holding TaskCount.json** to the path of the folder inside the API container
-- If the container cannot reach the file, upload it instead
-
-<!-- TODO: confirm where TaskCount writes TaskCount.json in container deployments, and whether the default location works without setting the folder. -->
+- Set **Folder holding TaskCount.json** to `/app/config`
+- Keep `/app/config` on a persistent volume. Files that are only inside a container are lost when the container is replaced
+- If the API runs in a different container from TaskCount, mount the same volume in the API container. Read access is enough. If you mount it at another path, set the folder to that path
+- If the API container cannot reach the file, upload it instead
 
 ## Upload TaskCount.json
 

@@ -34,6 +34,7 @@ The `ocadm` role has these privileges. No other role gets them automatically. Ad
 
 - To apply a fix, a user also needs **Maintain Server Options**
 - To change the System Health server options, a user needs **Maintain Server Options**
+- To turn on the release feed, change the feed address, or turn off the signature check, a user needs both **Maintain Server Options** and **Manage System Health**
 - To upload `TaskCount.json` in Solution Manager, a user needs both **View Automation Adoption** and **Manage System Health**
 
 ## Server Options
@@ -56,7 +57,7 @@ To change the settings, complete the following steps:
 | **Release feed address** | Empty | Where OpCon reads the release feed. See [Release Feed](#release-feed). |
 | **Require a signed feed index** | On | OpCon reads feed files only if they match the signed index. |
 
-<!-- TODO: confirm the documentation page for Core, agent, and relay upgrades started by "Download and apply upgrades", and link it here. -->
+**Download and apply upgrades** turns on remote upgrades for the whole OpCon instance. If you then change the setting to **Off** or **Notification only**, remote upgrades are turned off. For how to run an upgrade, see [Remote Agent Upgrades](../Files/UI/Solution-Manager/Remote-Agent-Upgrades.md) and [Upgrading a relay](../Files/UI/Solution-Manager/Library/Relays/Managing-Relays.md#upgrading-a-relay).
 
 ## Release Feed
 
@@ -81,11 +82,11 @@ A folder address over `https://` needs a share that lists its files in the same 
 
 ### Publish the Feed to a Local Folder
 
-To publish the feed for a server with no internet access, complete the following steps:
+A server with no internet access can read the feed from a folder. Get the complete feed folder on a computer that has internet access, or ask Continuous Support for a copy. Then complete the following steps:
 
-1. Get a copy of the complete feed folder from Continuous.
-2. Copy it to a folder that the OpCon API server can read. Keep the file names and the folder layout.
-3. Set **Release feed address** to the absolute path of that folder.
+1. Copy the folder to the OpCon API server, or to a share that the server can read. Keep the file names and the folder layout.
+2. Make sure that the service account of the OpCon API server can read the folder.
+3. Set **Release feed address** to the absolute path of the folder. You can leave the address empty if you copy the folder to `Security-Center/Feed` in the folder set by `UpgradeFilesDirectory`.
 4. Set **Release notifications and upgrades** to **Notification only**.
 5. Save your changes.
 6. Go to the **Releases** tab of System Health and select **Check now**.
@@ -100,7 +101,9 @@ Feed/
   Announcements/
 ```
 
-<!-- TODO: confirm how a customer with no internet access gets the feed files and the signed release list (support portal, download link). -->
+`feed-index.json` lists the files in `Releases` and `Announcements`. Copy all of these files together, from the same date. To update an offline site, replace the whole folder, and then select **Check now** or wait for the daily release check.
+
+If you cannot copy the folder, you can [upload a release list](#upload-a-release-list) instead.
 
 ### Signature Checks
 

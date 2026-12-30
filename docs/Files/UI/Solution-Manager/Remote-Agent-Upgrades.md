@@ -31,19 +31,15 @@ Remote Agent Upgrades is disabled by default. An Administrator must turn it on f
 To turn on remote upgrades, complete the following steps:
 
 1. Go to **Library** > **Server Options**.
-2. Select the **Agent Management** tab.
-3. Select the **Allow Remote Upgrades** option.
-4. Select the **Save** button.
+2. Select the **System Health** tab.
+3. In the **Release notifications and upgrades** field, select **Download and apply upgrades**.
+4. Save your changes.
 
-**Result:** The **Available Upgrade** column and the **Upgrade** and **Schedule Upgrade** actions become available throughout Solution Manager. Until this option is selected, none of these controls appear, even for Agents that support remote upgrade.
+**Result:** The **Available Upgrade** column and the **Upgrade** and **Schedule Upgrade** actions become available throughout Solution Manager. Until remote upgrades are turned on, none of these controls appear, even for Agents that support remote upgrade.
 
 :::note
-Changing this setting requires the **Maintain Server Options** privilege.
+Changing this setting requires the **Maintain Server Options** privilege. If the release feed is off, turning it on with this setting also requires the **Manage System Health** privilege. For more information, see [Set Up System Health](../../../administration/system-health-setup.md#server-options).
 :::
-
-<!--
-![Allow Remote Upgrades option on the Agent Management tab of Server Options](../../../Resources/Images/SM/ServerOptions/AgentManagement-AllowRemoteUpgrades.png "Allow Remote Upgrades option on the Agent Management tab of Server Options")
--->
 
 ## Checking whether an upgrade is available
 

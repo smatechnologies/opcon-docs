@@ -70,6 +70,7 @@ On UNIX, address lists that are set per port are not reported to OpCon. This che
 | SC-DB-001 | Services connect to SQL Server unencrypted | The connection from the OpCon API server to SQL Server is encrypted. | Without encryption, credentials and data cross the network in clear text. | Manual steps |
 
 - SC-NET-006 shows one result for each of the four SMTP profiles. A profile that is not set up shows as **Not applicable**
+- SC-DB-001 shows as **Could not check** when OpCon cannot open the connection, when SQL Server does not report whether the connection is encrypted, or when the login does not have the `VIEW SERVER STATE` permission that is needed to read it. The result shows the reason
 - SC-DB-001 covers services that use the `SMAODBCConfig.DAT` file on the API server. It does not cover a service on another host that has its own file. To resolve it, force encryption on the SQL Server instance, or set `Encrypt=true` in `SMAODBCConfig.DAT` with a trusted SQL Server certificate. Then restart the services
 
 ## Account and Secret Checks

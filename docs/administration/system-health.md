@@ -59,7 +59,7 @@ For the list of checks, see [System Health Checks](./system-health-checks.md).
 
 ## When the Checks Run
 
-The checks run once a day at the hour set in Server Options. The default is 06:00, server time. The run can start up to an hour after that. A run also starts after the server starts if the last completed run is more than 26 hours old.
+The checks run once a day at the hour set in Server Options. The default is 06:00, server time. The run can start up to an hour after that. If the last completed run is more than 26 hours old, for example after the server was stopped, OpCon also starts a run at another hour.
 
 ### Run a Recheck
 
@@ -72,9 +72,9 @@ To run the checks now, complete the following steps:
 
 The page shows **Recheck queued. Results appear within a few minutes.**
 
-A Recheck is limited. By default, you can run one Recheck every 15 minutes. If you try sooner, the page shows when the next one is allowed.
+A Recheck is limited. By default, you can run one Recheck every 15 minutes. If you try sooner, the page shows **A Recheck ran recently. The next one is allowed at** followed by the time.
 
-If your site has more than one OpCon API server, only one of them runs the checks at a time. If a run is already in progress on another server, the page shows **A check is already running on another server. Results will appear when it finishes.** No new run is queued.
+Only one run or release feed check happens at a time, including on sites with more than one OpCon API server. If a run is in progress on another server, or a **Check now** is still reading the feed, the page shows **A check is already running on another server. Results will appear when it finishes.** No new run is queued.
 
 A Recheck does not read the release feed. To read the feed now, use **Check now** on the **Releases** tab.
 
@@ -154,7 +154,7 @@ Release information comes from the release feed or from an uploaded release list
 
 If you have the **Manage System Health** privilege, you can also:
 
-- Select **Check now** to read the release feed at once. This works at most once a minute
+- Select **Check now** to read the release feed at once. This works at most once a minute, and not while the checks are running. The button shows only when release notifications are on
 - Select **Upload release list** to import a list on a server that cannot reach the internet
 
 ## The Announcements Tab
@@ -164,6 +164,10 @@ The **Announcements** tab shows announcements and CVE statements from Continuous
 The list shows items that tell you what to do, such as an upgrade, steps, or a built-in fix. To also find items with nothing to do, such as statements that OpCon is not affected, search by CVE number or word. You can filter by type, impact, and product. Select **Show dismissed and expired** to see older items.
 
 Announcements that need action also appear at the top of the System Health page. Important ones also appear once per sign-in as a message on other pages. **Dismiss** hides an announcement for you only. Other users still see it.
+
+## If the Page Cannot Load
+
+If OpCon cannot read the results, releases, or announcements, the page shows an error message instead of an empty list or a count of zero. Reload the page to try again. If the error stays, check the OpCon API server log.
 
 ## Related Topics
 

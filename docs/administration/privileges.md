@@ -304,7 +304,7 @@ When a schedule is added, only the creator is automatically granted privileges t
 
 ### Manage System Health
 
-Grants access to everything that [View System Health](#view-system-health) grants. Users can also run a Recheck, accept and revoke settings, read the release feed, upload a release list, and upload `TaskCount.json`. Applying a fix also needs [Maintain Server Options](#maintain-server-options). For more information, see [System Health](./system-health.md).
+Grants access to everything that [View System Health](#view-system-health) grants. Users can also run a Recheck, accept and revoke settings, read the release feed, upload a release list, and upload `TaskCount.json`. Applying a fix also needs [Maintain Server Options](#maintain-server-options). So does turning on the release feed, changing its address, or turning off its signature check. For more information, see [System Health](./system-health.md).
 
 ### Maintain Server Options
 
