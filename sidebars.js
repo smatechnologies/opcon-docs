@@ -420,6 +420,20 @@ module.exports = {
             "Files/UI/Solution-Manager/Library/Integrations/Managing-Integrations",
           ],
         },
+        {
+          type: "category",
+          label: "System Health",
+          collapsed: true,
+          link: {
+            type: "doc",
+            id: "administration/system-health",
+          },
+          items: [
+            "administration/system-health-checks",
+            "administration/system-health-setup",
+            "administration/automation-adoption",
+          ],
+        },
         "installation/system-requirements",
         {
           type: "category",
